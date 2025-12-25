@@ -1,0 +1,2076 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game do Emagrecimento - Missão 10kg em 30 Dias</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4CAF50;
+            --primary-dark: #388E3C;
+            --secondary: #FF9800;
+            --accent: #9C27B0;
+            --light: #f9f9f9;
+            --dark: #333;
+            --gray: #777;
+            --light-gray: #f1f1f1;
+            --danger: #f44336;
+            --warning: #ffc107;
+            --info: #2196F3;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --border-radius: 10px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header do Jogo */
+        .game-header {
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            color: white;
+            padding: 25px 0;
+            text-align: center;
+            border-radius: var(--border-radius);
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .game-header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(255,255,255,0.1)"/></svg>');
+            background-size: cover;
+        }
+        
+        .game-title {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        
+        .game-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .player-profile {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-top: 20px;
+            position: relative;
+            backdrop-filter: blur(5px);
+        }
+        
+        .avatar-container {
+            position: relative;
+        }
+        
+        .avatar {
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: var(--primary);
+            border: 4px solid var(--secondary);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .level-badge {
+            position: absolute;
+            bottom: -5px;
+            right: -5px;
+            background: var(--secondary);
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border: 3px solid white;
+        }
+        
+        .player-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .stat-icon {
+            width: 30px;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Painel do Jogo */
+        .game-panel {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 992px) {
+            .game-panel {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Área Principal do Jogo */
+        .main-game-area {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+        
+        .mission-map {
+            margin-bottom: 30px;
+        }
+        
+        .map-title {
+            font-size: 1.5rem;
+            color: var(--primary-dark);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .journey-path {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin: 30px 0;
+            overflow-x: auto;
+            padding: 10px 0;
+        }
+        
+        .journey-path::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 5%;
+            right: 5%;
+            height: 8px;
+            background: var(--light-gray);
+            border-radius: 4px;
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+        
+        .journey-point {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 70px;
+            flex-shrink: 0;
+        }
+        
+        .point-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--light-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--gray);
+            border: 4px solid white;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .point-circle.active {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .point-circle.completed {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .point-circle:hover {
+            transform: scale(1.15);
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .point-label {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        /* Área de Desafios */
+        .daily-challenge {
+            background: linear-gradient(to right, #fff9e6, #fff);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 25px;
+            border-left: 5px solid var(--warning);
+        }
+        
+        .challenge-title {
+            font-size: 1.3rem;
+            color: var(--dark);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .challenge-tasks {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .task {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s;
+        }
+        
+        .task:hover {
+            transform: translateY(-3px);
+        }
+        
+        .task-checkbox {
+            width: 25px;
+            height: 25px;
+            border: 2px solid var(--primary);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        
+        .task-checkbox.checked {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .task-info {
+            flex-grow: 1;
+        }
+        
+        .task-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .task-reward {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--secondary);
+            font-weight: bold;
+        }
+        
+        /* Sidebar do Jogo */
+        .game-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .stats-card, .achievements-card, .inventory-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+        
+        .card-title {
+            font-size: 1.2rem;
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .xp-bar {
+            height: 20px;
+            background: var(--light-gray);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+            position: relative;
+        }
+        
+        .xp-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            border-radius: 10px;
+            width: 65%;
+            transition: width 0.5s ease;
+        }
+        
+        .xp-text {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: var(--light-gray);
+            border-radius: var(--border-radius);
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-dark);
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+        
+        .achievements-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .achievement {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--light-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--gray);
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .achievement.unlocked {
+            background: var(--secondary);
+            color: white;
+            transform: scale(1.1);
+            box-shadow: 0 0 10px rgba(255, 152, 0, 0.5);
+        }
+        
+        .achievement-tooltip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--dark);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            margin-bottom: 10px;
+            z-index: 10;
+        }
+        
+        .achievement:hover .achievement-tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .inventory-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .inventory-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: var(--light-gray);
+            padding: 15px;
+            border-radius: var(--border-radius);
+            width: calc(50% - 8px);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .inventory-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .item-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        
+        /* Botões do Jogo */
+        .game-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .game-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            min-width: 200px;
+            justify-content: center;
+        }
+        
+        .game-btn-primary {
+            background: linear-gradient(to right, var(--primary), var(--primary-dark));
+            color: white;
+        }
+        
+        .game-btn-secondary {
+            background: linear-gradient(to right, var(--secondary), #FF8A00);
+            color: white;
+        }
+        
+        .game-btn-accent {
+            background: linear-gradient(to right, var(--accent), #7B1FA2);
+            color: white;
+        }
+        
+        .game-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            animation: modalAppear 0.3s ease;
+        }
+        
+        @keyframes modalAppear {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+        }
+        
+        .level-up-animation {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.8);
+        }
+        
+        .level-up-content {
+            text-align: center;
+            color: white;
+            animation: levelUp 1.5s ease;
+        }
+        
+        @keyframes levelUp {
+            0% { transform: scale(0.5); opacity: 0; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .level-up-icon {
+            font-size: 8rem;
+            color: var(--secondary);
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(255, 152, 0, 0.7);
+        }
+        
+        .level-up-text {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+        
+        /* Cards de Dias */
+        .day-details {
+            margin-top: 30px;
+            background: #f8f9fa;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            display: none;
+        }
+        
+        .day-details.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .day-title {
+            font-size: 1.5rem;
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .day-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .day-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .day-section {
+            background: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .section-title {
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light-gray);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 25px;
+            margin-top: 40px;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        /* Controles de Dia */
+        .day-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+        
+        .day-nav-btn {
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .day-nav-btn:disabled {
+            background: var(--gray);
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .day-nav-btn:hover:not(:disabled) {
+            background: var(--primary-dark);
+        }
+        
+        .current-day-display {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Cabeçalho do Jogo -->
+    <header class="game-header">
+        <div class="container">
+            <h1 class="game-title"><i class="fas fa-gamepad"></i> Game do Emagrecimento</h1>
+            <p class="game-subtitle">Missão: Perder 10kg em 30 Dias - Todos os Dias Habilitados</p>
+            
+            <div class="player-profile">
+                <div class="avatar-container">
+                    <div class="avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="level-badge" id="player-level">1</div>
+                </div>
+                
+                <div class="player-stats">
+                    <div class="stat">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-alt"></i>
+                        </div>
+                        <span><strong>Jogador:</strong> Herói do Emagrecimento</span>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-icon">
+                            <i class="fas fa-weight"></i>
+                        </div>
+                        <span><strong>Peso:</strong> <span id="current-weight">83</span>kg | Meta: 73kg</span>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-icon">
+                            <i class="fas fa-fire"></i>
+                        </div>
+                        <span><strong>Dia:</strong> <span id="current-day">1</span> de 30</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <main class="container">
+        <!-- Painel Principal do Jogo -->
+        <div class="game-panel">
+            <!-- Área Principal -->
+            <div class="main-game-area">
+                <!-- Mapa da Jornada -->
+                <div class="mission-map">
+                    <h2 class="map-title"><i class="fas fa-map-marked-alt"></i> Mapa da Jornada - 30 Dias</h2>
+                    <p>Clique em qualquer dia para ver os detalhes e desafios específicos!</p>
+                    
+                    <div class="journey-path" id="journey-path">
+                        <!-- Pontos da jornada serão gerados via JavaScript -->
+                    </div>
+                </div>
+                
+                <!-- Desafio Diário -->
+                <div class="daily-challenge">
+                    <h2 class="challenge-title"><i class="fas fa-tasks"></i> Desafios do Dia <span id="selected-day-number">1</span></h2>
+                    <p>Complete estas tarefas para ganhar pontos de experiência e avançar no jogo!</p>
+                    
+                    <div class="challenge-tasks" id="daily-tasks">
+                        <!-- Tarefas serão geradas via JavaScript -->
+                    </div>
+                </div>
+                
+                <!-- Detalhes do Dia Selecionado -->
+                <div class="day-details" id="day-details">
+                    <!-- Conteúdo será preenchido via JavaScript -->
+                </div>
+                
+                <!-- Controles de Navegação entre Dias -->
+                <div class="day-controls">
+                    <button class="day-nav-btn" id="prev-day-btn">
+                        <i class="fas fa-arrow-left"></i> Dia Anterior
+                    </button>
+                    
+                    <div class="current-day-display">
+                        <i class="fas fa-calendar-day"></i>
+                        <span>Dia <span id="display-day">1</span> de 30</span>
+                    </div>
+                    
+                    <button class="day-nav-btn" id="next-day-btn">
+                        Próximo Dia <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Sidebar do Jogo -->
+            <div class="game-sidebar">
+                <!-- Estatísticas -->
+                <div class="stats-card">
+                    <h3 class="card-title"><i class="fas fa-chart-bar"></i> Estatísticas</h3>
+                    
+                    <div class="xp-container">
+                        <p><strong>Experiência (XP)</strong></p>
+                        <div class="xp-bar">
+                            <div class="xp-fill" id="xp-fill"></div>
+                            <div class="xp-text" id="xp-text">0/100 XP</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" id="total-xp">0</div>
+                            <div class="stat-label">XP Total</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="kg-lost">0</div>
+                            <div class="stat-label">Kg Perdidos</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="tasks-completed">0</div>
+                            <div class="stat-label">Tarefas</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="streak-days">1</div>
+                            <div class="stat-label">Dias Seguidos</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Conquistas -->
+                <div class="achievements-card">
+                    <h3 class="card-title"><i class="fas fa-trophy"></i> Conquistas</h3>
+                    <p>Desbloqueie conquistas por alcançar marcos importantes!</p>
+                    
+                    <div class="achievements-container" id="achievements-container">
+                        <!-- Conquistas serão geradas via JavaScript -->
+                    </div>
+                </div>
+                
+                <!-- Inventário -->
+                <div class="inventory-card">
+                    <h3 class="card-title"><i class="fas fa-box-open"></i> Inventário</h3>
+                    <p>Itens desbloqueados durante sua jornada</p>
+                    
+                    <div class="inventory-items">
+                        <div class="inventory-item">
+                            <div class="item-icon"><i class="fas fa-apple-alt"></i></div>
+                            <div class="item-name">Plano Alimentar</div>
+                            <div class="item-count">1</div>
+                        </div>
+                        <div class="inventory-item">
+                            <div class="item-icon"><i class="fas fa-dumbbell"></i></div>
+                            <div class="item-name">Treino Básico</div>
+                            <div class="item-count">1</div>
+                        </div>
+                        <div class="inventory-item">
+                            <div class="item-icon"><i class="fas fa-book"></i></div>
+                            <div class="item-name">Guia Nutricional</div>
+                            <div class="item-count">1</div>
+                        </div>
+                        <div class="inventory-item">
+                            <div class="item-icon"><i class="fas fa-heart"></i></div>
+                            <div class="item-name">Motivação Extra</div>
+                            <div class="item-count">3</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Botões de Ação -->
+        <div class="game-buttons">
+            <button class="game-btn game-btn-primary" id="btn-log-meal">
+                <i class="fas fa-utensils"></i> Registrar Refeição
+            </button>
+            <button class="game-btn game-btn-secondary" id="btn-log-workout">
+                <i class="fas fa-running"></i> Registrar Treino
+            </button>
+            <button class="game-btn game-btn-primary" id="btn-weigh-in">
+                <i class="fas fa-weight"></i> Pesar-se
+            </button>
+            <button class="game-btn game-btn-accent" id="btn-advance-day">
+                <i class="fas fa-forward"></i> Avançar para Próximo Dia
+            </button>
+            <button class="game-btn game-btn-secondary" id="btn-reset-game">
+                <i class="fas fa-redo"></i> Reiniciar Jogo
+            </button>
+        </div>
+    </main>
+    
+    <!-- Modal de Registro de Refeição -->
+    <div class="modal" id="meal-modal">
+        <div class="modal-content">
+            <span class="close-modal" id="close-meal-modal">&times;</span>
+            <h3 class="modal-title"><i class="fas fa-utensils"></i> Registrar Refeição</h3>
+            <p>Registre o que você comeu para ganhar pontos e acompanhar suas calorias.</p>
+            
+            <div class="form-group" style="margin: 20px 0;">
+                <label for="meal-type">Tipo de Refeição</label>
+                <select id="meal-type" style="width: 100%; padding: 10px; margin-top: 5px;">
+                    <option value="breakfast">Café da Manhã</option>
+                    <option value="lunch">Almoço</option>
+                    <option value="dinner">Jantar</option>
+                    <option value="snack">Lanche</option>
+                </select>
+            </div>
+            
+            <div class="form-group" style="margin: 20px 0;">
+                <label for="meal-healthy">Avaliação de Saúde</label>
+                <select id="meal-healthy" style="width: 100%; padding: 10px; margin-top: 5px;">
+                    <option value="very-healthy">Muito Saudável</option>
+                    <option value="healthy">Saudável</option>
+                    <option value="moderate">Moderado</option>
+                    <option value="unhealthy">Pouco Saudável</option>
+                </select>
+            </div>
+            
+            <div class="form-group" style="margin: 20px 0;">
+                <label for="meal-calories">Calorias Aproximadas (opcional)</label>
+                <input type="number" id="meal-calories" min="0" max="2000" placeholder="Ex: 350" style="width: 100%; padding: 10px; margin-top: 5px;">
+            </div>
+            
+            <button class="game-btn game-btn-primary" style="width: 100%;" id="submit-meal">
+                <i class="fas fa-check"></i> Registrar e Ganhar XP
+            </button>
+        </div>
+    </div>
+    
+    <!-- Modal de Registro de Treino -->
+    <div class="modal" id="workout-modal">
+        <div class="modal-content">
+            <span class="close-modal" id="close-workout-modal">&times;</span>
+            <h3 class="modal-title"><i class="fas fa-running"></i> Registrar Treino</h3>
+            <p>Registre seu treino para ganhar pontos e acompanhar seu progresso.</p>
+            
+            <div class="form-group" style="margin: 20px 0;">
+                <label for="workout-type">Tipo de Treino</label>
+                <select id="workout-type" style="width: 100%; padding: 10px; margin-top: 5px;">
+                    <option value="cardio">Cardio</option>
+                    <option value="strength">Treino de Força</option>
+                    <option value="hiit">HIIT</option>
+                    <option value="flexibility">Alongamento/Flexibilidade</option>
+                    <option value="other">Outro</option>
+                </select>
+            </div>
+            
+            <div class="form-group" style="margin: 20px 0;">
+                <label for="workout-duration">Duração (minutos)</label>
+                <input type="number" id="workout-duration" min="5" max="180" value="30" style="width: 100%; padding: 10px; margin-top: 5px;">
+            </div>
+            
+            <div class="form-group" style="margin: 20px 0;">
+                <label for="workout-intensity">Intensidade</label>
+                <select id="workout-intensity" style="width: 100%; padding: 10px; margin-top: 5px;">
+                    <option value="low">Baixa</option>
+                    <option value="medium">Média</option>
+                    <option value="high">Alta</option>
+                </select>
+            </div>
+            
+            <button class="game-btn game-btn-secondary" style="width: 100%;" id="submit-workout">
+                <i class="fas fa-check"></i> Registrar e Ganhar XP
+            </button>
+        </div>
+    </div>
+    
+    <!-- Modal de Pesagem -->
+    <div class="modal" id="weigh-modal">
+        <div class="modal-content">
+            <span class="close-modal" id="close-weigh-modal">&times;</span>
+            <h3 class="modal-title"><i class="fas fa-weight"></i> Registrar Peso</h3>
+            <p>Registre seu peso atual para acompanhar seu progresso na missão.</p>
+            
+            <div class="form-group" style="margin: 20px 0; text-align: center;">
+                <label for="current-weight-input">Peso Atual (kg)</label>
+                <input type="number" id="current-weight-input" min="40" max="150" step="0.1" value="83" style="width: 100%; padding: 15px; font-size: 1.5rem; text-align: center; margin-top: 10px;">
+            </div>
+            
+            <div id="weight-change-result" style="text-align: center; margin: 20px 0; font-weight: bold; font-size: 1.2rem;"></div>
+            
+            <button class="game-btn game-btn-primary" style="width: 100%;" id="submit-weight">
+                <i class="fas fa-check"></i> Registrar Peso
+            </button>
+        </div>
+    </div>
+    
+    <!-- Modal de Confirmação de Reinício -->
+    <div class="modal" id="reset-modal">
+        <div class="modal-content">
+            <span class="close-modal" id="close-reset-modal">&times;</span>
+            <h3 class="modal-title"><i class="fas fa-exclamation-triangle"></i> Reiniciar Jogo</h3>
+            <p>Tem certeza que deseja reiniciar o jogo? Todo o seu progresso será perdido!</p>
+            
+            <div style="display: flex; gap: 15px; margin-top: 30px;">
+                <button class="game-btn game-btn-secondary" style="flex: 1;" id="cancel-reset">
+                    <i class="fas fa-times"></i> Cancelar
+                </button>
+                <button class="game-btn game-btn-primary" style="flex: 1;" id="confirm-reset">
+                    <i class="fas fa-check"></i> Sim, Reiniciar
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Animação de Level Up -->
+    <div class="level-up-animation" id="level-up-animation">
+        <div class="level-up-content">
+            <div class="level-up-icon">
+                <i class="fas fa-trophy"></i>
+            </div>
+            <div class="level-up-text">LEVEL UP!</div>
+            <p>Parabéns! Você subiu para o nível <span id="new-level">2</span>!</p>
+        </div>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <p>Game do Emagrecimento - Missão 10kg em 30 Dias</p>
+            <p>Este jogo é uma ferramenta motivacional. Consulte profissionais de saúde para um plano personalizado.</p>
+        </div>
+    </footer>
+    
+    <script>
+        // Estado do Jogo
+        const gameState = {
+            day: 1,
+            selectedDay: 1,
+            weight: 83,
+            targetWeight: 73,
+            xp: 0,
+            level: 1,
+            xpToNextLevel: 100,
+            totalXp: 0,
+            kgLost: 0,
+            tasksCompleted: 0,
+            streakDays: 1,
+            lastPlayedDate: new Date().toDateString(),
+            journeyPoints: [],
+            achievements: [],
+            completedTasks: [],
+            completedDays: [],
+            mealHistory: [],
+            workoutHistory: [],
+            weightHistory: []
+        };
+        
+        // Dados dos Dias (desafios específicos para cada dia)
+        const dayData = {
+            1: {
+                title: "Dia 1: Começo da Jornada",
+                focus: "Estabelecimento de Metas",
+                tasks: [
+                    { id: 101, title: 'Beber 2L de água', xp: 15, completed: false },
+                    { id: 102, title: 'Caminhar 30 minutos', xp: 20, completed: false },
+                    { id: 103, title: 'Registrar todas as refeições', xp: 15, completed: false },
+                    { id: 104, title: 'Evitar açúcar refinado', xp: 10, completed: false }
+                ],
+                mealPlan: "Café: Ovos e frutas | Almoço: Salada com proteína magra | Jantar: Sopa de legumes",
+                workout: "Caminhada leve de 30 minutos + alongamentos",
+                motivation: "O primeiro passo é sempre o mais difícil. Você consegue!"
+            },
+            2: {
+                title: "Dia 2: Foco na Hidratação",
+                focus: "Consumo de Água",
+                tasks: [
+                    { id: 201, title: 'Beber 2.5L de água', xp: 15, completed: false },
+                    { id: 202, title: 'Frutas em todas as refeições', xp: 15, completed: false },
+                    { id: 203, title: '30 min de atividade física', xp: 20, completed: false },
+                    { id: 204, title: 'Dormir 7-8 horas', xp: 10, completed: false }
+                ],
+                mealPlan: "Café: Aveia com frutas | Almoço: Frango grelhado com legumes | Jantar: Peixe assado",
+                workout: "Alongamento + caminhada de 40 minutos",
+                motivation: "A água é sua aliada na queima de gordura!"
+            },
+            3: {
+                title: "Dia 3: Introdução aos Treinos",
+                focus: "Atividade Física",
+                tasks: [
+                    { id: 301, title: 'Treino de 40 minutos', xp: 25, completed: false },
+                    { id: 302, title: 'Consumir proteína magra', xp: 15, completed: false },
+                    { id: 303, title: 'Evitar frituras', xp: 10, completed: false },
+                    { id: 304, title: 'Meditar 10 minutos', xp: 10, completed: false }
+                ],
+                mealPlan: "Café: Iogurte com granola | Almoço: Quinoa com legumes | Jantar: Omelete de claras",
+                workout: "Treino de corpo inteiro: agachamentos, flexões e abdominais",
+                motivation: "Cada treino te aproxima da sua meta!"
+            },
+            4: {
+                title: "Dia 4: Nutrição Consciente",
+                focus: "Escolhas Alimentares",
+                tasks: [
+                    { id: 401, title: 'Planejar todas as refeições', xp: 15, completed: false },
+                    { id: 402, title: 'Comer de 3 em 3 horas', xp: 10, completed: false },
+                    { id: 403, title: 'Cardio de 45 minutos', xp: 25, completed: false },
+                    { id: 404, title: 'Beber chá verde', xp: 10, completed: false }
+                ],
+                mealPlan: "Café: Smoothie verde | Almoço: Salmão com brócolis | Jantar: Frango à parmegiana light",
+                workout: "Esteira/bicicleta: 45 minutos em intensidade moderada",
+                motivation: "Você é o que você come. Escolha sabiamente!"
+            },
+            5: {
+                title: "Dia 5: Primeira Semana - Revisão",
+                focus: "Avaliação Semanal",
+                tasks: [
+                    { id: 501, title: 'Pesar-se e registrar', xp: 20, completed: false },
+                    { id: 502, title: 'Medir circunferências', xp: 15, completed: false },
+                    { id: 503, title: 'Avaliar progresso', xp: 10, completed: false },
+                    { id: 504, title: 'Planejar semana 2', xp: 15, completed: false }
+                ],
+                mealPlan: "Dia de refeição mais flexível, mantendo déficit calórico",
+                workout: "Atividade leve: caminhada ou yoga",
+                motivation: "Parabéns por completar a primeira semana!"
+            },
+            6: {
+                title: "Dia 6: Treino de Força",
+                focus: "Musculação",
+                tasks: [
+                    { id: 601, title: 'Treino de força 45min', xp: 30, completed: false },
+                    { id: 602, title: 'Consumir proteína pós-treino', xp: 15, completed: false },
+                    { id: 603, title: 'Dormir 8 horas', xp: 10, completed: false },
+                    { id: 604, title: 'Beber 3L de água', xp: 15, completed: false }
+                ],
+                mealPlan: "Café: Panqueca de proteína | Almoço: Carne magra com batata-doce | Jantar: Salada com atum",
+                workout: "Treino ABC: Peito/tríceps, Costas/bíceps, Pernas/ombros",
+                motivation: "Músculos queimam calorias mesmo em repouso!"
+            },
+            7: {
+                title: "Dia 7: Descanso Ativo",
+                focus: "Recuperação",
+                tasks: [
+                    { id: 701, title: 'Alongamento 20 minutos', xp: 15, completed: false },
+                    { id: 702, title: 'Caminhada leve 30min', xp: 15, completed: false },
+                    { id: 703, title: 'Preparar marmitas semana', xp: 20, completed: false },
+                    { id: 704, title: 'Planejar metas semanais', xp: 15, completed: false }
+                ],
+                mealPlan: "Refeições leves: sopas, saladas e proteínas magras",
+                workout: "Yoga ou pilates para flexibilidade",
+                motivation: "O descanso é parte essencial do progresso!"
+            },
+            8: {
+                title: "Dia 8: Semana 2 - Novo Fôlego",
+                focus: "Intensificação",
+                tasks: [
+                    { id: 801, title: 'Treino HIIT 20min', xp: 25, completed: false },
+                    { id: 802, title: 'Aumentar ingestão de fibras', xp: 15, completed: false },
+                    { id: 803, title: 'Reduzir carboidratos à noite', xp: 10, completed: false },
+                    { id: 804, title: 'Beber água com limão', xp: 10, completed: false }
+                ],
+                mealPlan: "Café: Ovos mexidos com espinafre | Almoço: Frango com abóbora | Jantar: Sopa detox",
+                workout: "HIIT: 20 minutos de intervalos de alta intensidade",
+                motivation: "Semana 2 - Hora de intensificar!"
+            },
+            9: {
+                title: "Dia 9: Cardio Intenso",
+                focus: "Queima de Gordura",
+                tasks: [
+                    { id: 901, title: 'Cardio de 60 minutos', xp: 35, completed: false },
+                    { id: 902, title: 'Evitar alimentos processados', xp: 15, completed: false },
+                    { id: 903, title: 'Consumir gorduras boas', xp: 10, completed: false },
+                    { id: 904, title: 'Dormir antes das 23h', xp: 10, completed: false }
+                ],
+                mealPlan: "Café: Aveia com whey protein | Almoço: Peixe com legumes assados | Jantar: Wrap de folhas",
+                workout: "Corrida/ciclismo: 60 minutos em zona de queima de gordura",
+                motivation: "Cada minuto de cardio conta!"
+            },
+            10: {
+                title: "Dia 10: Metade do Primeiro Terço",
+                focus: "Consistência",
+                tasks: [
+                    { id: 1001, title: 'Treino completo 50min', xp: 30, completed: false },
+                    { id: 1002, title: 'Registrar medidas corporais', xp: 15, completed: false },
+                    { id: 1003, title: 'Fotografar progresso', xp: 15, completed: false },
+                    { id: 1004, title: 'Revisar objetivos', xp: 10, completed: false }
+                ],
+                mealPlan: "Café: Tapioca com queijo branco | Almoço: Carne moída com abobrinha | Jantar: Omelete de legumes",
+                workout: "Treino combinado: força + cardio",
+                motivation: "10 dias completados! Você está no caminho certo!"
+            },
+            11: {
+                title: "Dia 11: Foco em Proteínas",
+                focus: "Saciência e Músculos",
+                tasks: [
+                    { id: 1101, title: 'Consumir 1.5g proteína/kg', xp: 20, completed: false },
+                    { id: 1102, title: 'Treino de força 45min', xp: 25, completed: false },
+                    { id: 1103, title: 'Beber 3L de água', xp: 15, completed: false },
+                    { id: 1104, title: 'Dormir 8 horas', xp: 10, completed: false }
+                ],
+                mealPlan: "Café: Shake de proteína | Almoço: Bife com salada | Jantar: Frango desfiado com quinoa",
+                workout: "Treino de força focado em grandes grupos musculares",
+                motivation: "Proteína mantém você saciado e ajuda na recuperação muscular!"
+            },
+            12: {
+                title: "Dia 12: Variedade nos Treinos",
+                focus: "Evitar Platô",
+                tasks: [
+                    { id: 1201, title: 'Experimentar novo exercício', xp: 20, completed: false },
+                    { id: 1202, title: 'Cardio em jejum (opcional)', xp: 25, completed: false },
+                    { id: 1203, title: 'Consumir alimentos integrais', xp: 15, completed: false },
+                    { id: 1204, title: 'Meditar 15 minutos', xp: 10, completed: false }
+                ],
+                mealPlan: "Café: Frutas com iogurte grego | Almoço: Lentilha com vegetais | Janter: Filé de peixe com espinafre",
+                workout: "Aula diferente: natação, dança ou artes marciais",
+                motivation: "Variar os estímulos evita adaptação e maximiza resultados!"
+            },
+            13: {
+                title: "Dia 13: Controle de Porções",
+                focus: "Consciência Alimentar",
+                tasks: [
+                    { id: 1301, title: 'Medir porções por peso', xp: 20, completed: false },
+                    { id: 1302, title: 'Comer devagar, mastigar bem', xp: 15, completed: false },
+                    { id: 1303, title: 'Treino HIIT 25min', xp: 25, completed: false },
+                    { id: 1304, title: 'Beber água antes das refeições', xp: 10, completed: false }
+                ],
+                mealPlan: "Pratos menores, mais cor e variedade de vegetais",
+                workout: "HIIT com foco em queima máxima",
+                motivation: "A qualidade e quantidade importam igualmente!"
+            },
+            14: {
+                title: "Dia 14: Fim da Segunda Semana",
+                focus: "Avaliação e Planejamento",
+                tasks: [
+                    { id: 1401, title: 'Pesar-se e medir', xp: 25, completed: false },
+                    { id: 1402, title: 'Comparar fotos dia 1 e 14', xp: 20, completed: false },
+                    { id: 1403, title: 'Ajustar plano se necessário', xp: 15, completed: false },
+                    { id: 1404, title: 'Planejar semanas 3 e 4', xp: 20, completed: false }
+                ],
+                mealPlan: "Dia de refeição mais livre dentro das calorias planejadas",
+                workout: "Atividade leve prazerosa: dança, caminhada no parque",
+                motivation: "Duas semanas completadas! Metade do caminho pela frente!"
+            },
+            15: {
+                title: "Dia 15: Metade da Jornada!",
+                focus: "Ponto de Virada",
+                tasks: [
+                    { id: 1501, title: 'Treino especial 60min', xp: 40, completed: false },
+                    { id: 1502, title: 'Refeição comemorativa saudável', xp: 20, completed: false },
+                    { id: 1503, title: 'Escrever carta para si mesmo', xp: 15, completed: false },
+                    { id: 1504, title: 'Compartilhar progresso', xp: 15, completed: false }
+                ],
+                mealPlan: "Café especial: panqueca fit | Almoço: seu prato saudável favorito | Jantar: leve",
+                workout: "Treino completo celebratório: força + cardio + alongamento",
+                motivation: "METADE DO CAMINHO! Você já percorreu 50% da jornada!"
+            }
+        };
+        
+        // Preencher os dias restantes com dados padrão
+        for (let day = 16; day <= 30; day++) {
+            dayData[day] = {
+                title: `Dia ${day}: Continuação da Jornada`,
+                focus: day % 3 === 0 ? "Treino Intenso" : day % 3 === 1 ? "Nutrição" : "Recuperação",
+                tasks: [
+                    { id: day * 100 + 1, title: 'Treino de 45-60 minutos', xp: 25 + Math.floor(day/3), completed: false },
+                    { id: day * 100 + 2, title: 'Manter hidratação adequada', xp: 15, completed: false },
+                    { id: day * 100 + 3, title: 'Foco em alimentos integrais', xp: 15, completed: false },
+                    { id: day * 100 + 4, title: 'Dormir 7-8 horas', xp: 10, completed: false }
+                ],
+                mealPlan: "Plano alimentar balanceado com déficit calórico controlado",
+                workout: "Rotina de exercícios variados para evitar adaptação",
+                motivation: `Dia ${day} - Continue firme! Cada dia te aproxima da sua meta!`
+            };
+        }
+        
+        // Inicializar o jogo
+        document.addEventListener('DOMContentLoaded', function() {
+            // Carregar estado salvo (se existir)
+            loadGameState();
+            
+            // Inicializar elementos do jogo
+            initJourneyPath();
+            loadDayData(gameState.selectedDay);
+            initAchievements();
+            updateGameUI();
+            
+            // Configurar event listeners
+            setupEventListeners();
+        });
+        
+        // Inicializar o caminho da jornada com todos os 30 dias
+        function initJourneyPath() {
+            const journeyPath = document.getElementById('journey-path');
+            journeyPath.innerHTML = '';
+            gameState.journeyPoints = [];
+            
+            // Criar pontos da jornada (30 dias)
+            for (let i = 1; i <= 30; i++) {
+                const point = document.createElement('div');
+                point.className = 'journey-point';
+                
+                const circle = document.createElement('div');
+                circle.className = 'point-circle';
+                circle.dataset.day = i;
+                
+                // Marcar pontos completos
+                if (gameState.completedDays.includes(i)) {
+                    circle.classList.add('completed');
+                } else if (i === gameState.selectedDay) {
+                    circle.classList.add('active');
+                }
+                
+                circle.textContent = i;
+                
+                const label = document.createElement('div');
+                label.className = 'point-label';
+                
+                // Adicionar labels especiais para marcos importantes
+                if (i === 1) label.textContent = 'Início';
+                else if (i === 7) label.textContent = '1ª Semana';
+                else if (i === 15) label.textContent = 'Metade';
+                else if (i === 21) label.textContent = '3ª Semana';
+                else if (i === 30) label.textContent = 'Meta!';
+                else if (i % 5 === 0) label.textContent = `Dia ${i}`;
+                
+                point.appendChild(circle);
+                point.appendChild(label);
+                journeyPath.appendChild(point);
+                
+                // Adicionar evento de clique
+                circle.addEventListener('click', function() {
+                    selectDay(i);
+                });
+                
+                // Armazenar referência para atualizações
+                gameState.journeyPoints.push({
+                    day: i,
+                    element: circle,
+                    label: label
+                });
+            }
+        }
+        
+        // Carregar dados de um dia específico
+        function loadDayData(dayNumber) {
+            const day = dayData[dayNumber];
+            if (!day) return;
+            
+            gameState.selectedDay = dayNumber;
+            
+            // Atualizar título do dia
+            document.getElementById('selected-day-number').textContent = dayNumber;
+            document.getElementById('display-day').textContent = dayNumber;
+            
+            // Carregar tarefas do dia
+            const dailyTasks = document.getElementById('daily-tasks');
+            dailyTasks.innerHTML = '';
+            
+            day.tasks.forEach(task => {
+                // Verificar se a tarefa já foi completada
+                const taskCompleted = gameState.completedTasks.includes(task.id);
+                task.completed = taskCompleted;
+                
+                const taskElement = document.createElement('div');
+                taskElement.className = 'task';
+                taskElement.dataset.taskId = task.id;
+                
+                taskElement.innerHTML = `
+                    <div class="task-checkbox ${taskCompleted ? 'checked' : ''}" data-task-id="${task.id}">
+                        ${taskCompleted ? '<i class="fas fa-check"></i>' : ''}
+                    </div>
+                    <div class="task-info">
+                        <div class="task-title">${task.title}</div>
+                        <div class="task-reward">
+                            <i class="fas fa-star"></i> +${task.xp} XP
+                        </div>
+                    </div>
+                `;
+                
+                dailyTasks.appendChild(taskElement);
+                
+                // Adicionar evento de clique
+                const checkbox = taskElement.querySelector('.task-checkbox');
+                checkbox.addEventListener('click', function() {
+                    toggleTaskCompletion(task.id, task.xp, dayNumber);
+                });
+            });
+            
+            // Atualizar detalhes do dia
+            const dayDetails = document.getElementById('day-details');
+            dayDetails.innerHTML = `
+                <h3 class="day-title"><i class="fas fa-calendar-day"></i> ${day.title}</h3>
+                <div class="day-content">
+                    <div class="day-section">
+                        <h4 class="section-title"><i class="fas fa-bullseye"></i> Foco do Dia</h4>
+                        <p><strong>${day.focus}</strong></p>
+                        <p>${day.motivation}</p>
+                    </div>
+                    <div class="day-section">
+                        <h4 class="section-title"><i class="fas fa-utensils"></i> Plano Alimentar</h4>
+                        <p>${day.mealPlan}</p>
+                    </div>
+                    <div class="day-section">
+                        <h4 class="section-title"><i class="fas fa-running"></i> Treino do Dia</h4>
+                        <p>${day.workout}</p>
+                    </div>
+                    <div class="day-section">
+                        <h4 class="section-title"><i class="fas fa-trophy"></i> Recompensas</h4>
+                        <p>Complete todas as tarefas do dia para ganhar <strong>${day.tasks.reduce((sum, task) => sum + task.xp, 0)} XP</strong></p>
+                        <p>Dia marcado como completo: <strong>${gameState.completedDays.includes(dayNumber) ? '✅ Sim' : '❌ Não'}</strong></p>
+                    </div>
+                </div>
+            `;
+            
+            // Mostrar detalhes do dia
+            dayDetails.classList.add('active');
+            
+            // Atualizar navegação entre dias
+            updateDayNavigation();
+            
+            // Atualizar pontos da jornada
+            updateJourneyPoints();
+        }
+        
+        // Selecionar um dia específico
+        function selectDay(dayNumber) {
+            if (dayNumber < 1 || dayNumber > 30) return;
+            
+            loadDayData(dayNumber);
+            updateGameUI();
+        }
+        
+        // Atualizar navegação entre dias
+        function updateDayNavigation() {
+            const prevBtn = document.getElementById('prev-day-btn');
+            const nextBtn = document.getElementById('next-day-btn');
+            
+            prevBtn.disabled = gameState.selectedDay <= 1;
+            nextBtn.disabled = gameState.selectedDay >= 30;
+        }
+        
+        // Atualizar pontos da jornada visualmente
+        function updateJourneyPoints() {
+            gameState.journeyPoints.forEach(point => {
+                const circle = point.element;
+                
+                // Remover todas as classes de estado
+                circle.classList.remove('active', 'completed');
+                
+                // Aplicar classes apropriadas
+                if (gameState.completedDays.includes(point.day)) {
+                    circle.classList.add('completed');
+                } else if (point.day === gameState.selectedDay) {
+                    circle.classList.add('active');
+                }
+            });
+        }
+        
+        // Alternar conclusão de tarefa
+        function toggleTaskCompletion(taskId, xp, dayNumber) {
+            const taskElement = document.querySelector(`[data-task-id="${taskId}"]`);
+            const checkbox = taskElement.querySelector('.task-checkbox');
+            
+            if (gameState.completedTasks.includes(taskId)) {
+                // Desmarcar tarefa
+                gameState.completedTasks = gameState.completedTasks.filter(id => id !== taskId);
+                checkbox.classList.remove('checked');
+                checkbox.innerHTML = '';
+                
+                // Remover XP
+                gameState.xp -= xp;
+                gameState.totalXp -= xp;
+                gameState.tasksCompleted--;
+            } else {
+                // Marcar tarefa
+                gameState.completedTasks.push(taskId);
+                checkbox.classList.add('checked');
+                checkbox.innerHTML = '<i class="fas fa-check"></i>';
+                
+                // Adicionar XP
+                gameState.xp += xp;
+                gameState.totalXp += xp;
+                gameState.tasksCompleted++;
+                
+                // Verificar se todas as tarefas do dia foram completadas
+                const dayTasks = dayData[dayNumber].tasks;
+                const allTasksCompleted = dayTasks.every(task => 
+                    gameState.completedTasks.includes(task.id)
+                );
+                
+                if (allTasksCompleted && !gameState.completedDays.includes(dayNumber)) {
+                    gameState.completedDays.push(dayNumber);
+                    addXp(50, `completar todas as tarefas do dia ${dayNumber}`);
+                    showNotification(`🎉 Dia ${dayNumber} completo! +50 XP`, 'success');
+                    
+                    // Se completou o dia atual, avançar automaticamente se for o último dia completo
+                    if (dayNumber === gameState.day) {
+                        setTimeout(() => {
+                            advanceToNextDay();
+                        }, 2000);
+                    }
+                }
+                
+                // Verificar conquistas
+                checkAchievements();
+            }
+            
+            updateGameUI();
+            saveGameState();
+            
+            // Recarregar detalhes do dia para atualizar status
+            loadDayData(gameState.selectedDay);
+        }
+        
+        // Adicionar XP
+        function addXp(amount, source) {
+            const oldLevel = gameState.level;
+            gameState.xp += amount;
+            gameState.totalXp += amount;
+            
+            // Verificar se subiu de nível
+            while (gameState.xp >= gameState.xpToNextLevel) {
+                gameState.xp -= gameState.xpToNextLevel;
+                gameState.level++;
+                gameState.xpToNextLevel = Math.floor(gameState.xpToNextLevel * 1.5);
+                
+                // Mostrar animação de level up
+                showLevelUpAnimation();
+            }
+            
+            // Atualizar conquistas
+            checkAchievements();
+            
+            // Atualizar UI
+            updateGameUI();
+            
+            // Salvar estado
+            saveGameState();
+            
+            // Mostrar notificação
+            if (source) {
+                showNotification(`+${amount} XP por ${source}!`, 'success');
+            }
+        }
+        
+        // Verificar conquistas
+        function checkAchievements() {
+            let unlockedNew = false;
+            
+            // Conquistas básicas
+            const achievementsList = [
+                { id: 1, condition: () => gameState.totalXp > 0, index: 0 },
+                { id: 2, condition: () => gameState.mealHistory.length >= 5, index: 1 },
+                { id: 3, condition: () => gameState.kgLost >= 1, index: 2 },
+                { id: 4, condition: () => gameState.streakDays >= 7, index: 3 },
+                { id: 5, condition: () => gameState.workoutHistory.length >= 10, index: 4 },
+                { id: 6, condition: () => gameState.kgLost >= 5, index: 5 },
+                { id: 7, condition: () => gameState.kgLost >= 10, index: 6 },
+                { id: 8, condition: () => gameState.level >= 10, index: 7 },
+                { id: 9, condition: () => gameState.completedDays.length >= 15, index: 8 },
+                { id: 10, condition: () => gameState.completedDays.length === 30, index: 9 }
+            ];
+            
+            achievementsList.forEach(achievement => {
+                if (achievement.condition() && !gameState.achievements[achievement.index]?.unlocked) {
+                    if (!gameState.achievements[achievement.index]) {
+                        gameState.achievements[achievement.index] = { unlocked: true };
+                    } else {
+                        gameState.achievements[achievement.index].unlocked = true;
+                    }
+                    unlockedNew = true;
+                }
+            });
+            
+            if (unlockedNew) {
+                initAchievements();
+                showNotification('Nova conquista desbloqueada!', 'achievement');
+            }
+        }
+        
+        // Inicializar conquistas
+        function initAchievements() {
+            const achievementsContainer = document.getElementById('achievements-container');
+            achievementsContainer.innerHTML = '';
+            
+            const achievements = [
+                { id: 1, icon: '🏃', title: 'Primeiro Treino', description: 'Complete seu primeiro treino' },
+                { id: 2, icon: '🥗', title: 'Alimentação Saudável', description: 'Registre 5 refeições saudáveis' },
+                { id: 3, icon: '⚖️', title: 'Primeiro Kilo', description: 'Perda seu primeiro quilo' },
+                { id: 4, icon: '🔥', title: 'Streak de 7 Dias', description: 'Jogue por 7 dias seguidos' },
+                { id: 5, icon: '💪', title: 'Força Total', description: 'Complete 10 treinos' },
+                { id: 6, icon: '🎯', title: 'Metade do Caminho', description: 'Perda 5kg' },
+                { id: 7, icon: '🏆', title: 'Meta Atingida', description: 'Perda 10kg' },
+                { id: 8, icon: '🌟', title: 'Lenda do Fitness', description: 'Alcance nível 10' },
+                { id: 9, icon: '📅', title: 'Disciplina de Aço', description: 'Complete 15 dias' },
+                { id: 10, icon: '🎖️', title: 'Mestre da Jornada', description: 'Complete todos os 30 dias' }
+            ];
+            
+            achievements.forEach((achievement, index) => {
+                const unlocked = gameState.achievements[index]?.unlocked || false;
+                
+                const achievementElement = document.createElement('div');
+                achievementElement.className = `achievement ${unlocked ? 'unlocked' : ''}`;
+                achievementElement.title = achievement.description;
+                achievementElement.innerHTML = `
+                    ${achievement.icon}
+                    <div class="achievement-tooltip">${achievement.title}: ${achievement.description}</div>
+                `;
+                
+                achievementsContainer.appendChild(achievementElement);
+            });
+        }
+        
+        // Atualizar peso
+        function updateWeight(newWeight) {
+            const oldWeight = gameState.weight;
+            gameState.weight = parseFloat(newWeight);
+            
+            // Adicionar ao histórico
+            gameState.weightHistory.push({
+                date: new Date().toISOString(),
+                weight: gameState.weight
+            });
+            
+            const weightLoss = oldWeight - gameState.weight;
+            if (weightLoss > 0) {
+                gameState.kgLost += weightLoss;
+                
+                // XP por perda de peso (10 XP por 0.1kg)
+                const xpGained = Math.floor((weightLoss / 0.1) * 10);
+                addXp(xpGained, `perder ${weightLoss.toFixed(1)}kg`);
+                
+                showNotification(`Parabéns! Você perdeu ${weightLoss.toFixed(1)}kg! +${xpGained} XP`, 'success');
+            } else if (weightLoss < 0) {
+                showNotification(`Você ganhou ${Math.abs(weightLoss).toFixed(1)}kg. Continue focado!`, 'warning');
+            }
+            
+            // Verificar se atingiu a meta
+            if (gameState.weight <= gameState.targetWeight) {
+                showNotification('🎉 PARABÉNS! Você atingiu sua meta de peso!', 'success');
+                addXp(500, 'atingir a meta de peso');
+            }
+            
+            updateGameUI();
+            saveGameState();
+        }
+        
+        // Avançar para o próximo dia
+        function advanceToNextDay() {
+            // Verificar streak
+            const today = new Date().toDateString();
+            if (gameState.lastPlayedDate !== today) {
+                const lastPlayed = new Date(gameState.lastPlayedDate);
+                const currentDate = new Date();
+                const diffTime = Math.abs(currentDate - lastPlayed);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                
+                if (diffDays === 1) {
+                    gameState.streakDays++;
+                    showNotification(`Streak de ${gameState.streakDays} dias! +20 XP`, 'info');
+                    addXp(20, 'manter streak');
+                } else if (diffDays > 1) {
+                    gameState.streakDays = 1;
+                    showNotification('Streak reiniciado. Continue firme!', 'warning');
+                }
+                
+                gameState.lastPlayedDate = today;
+            }
+            
+            // Avançar para o próximo dia
+            if (gameState.day < 30) {
+                gameState.day++;
+                
+                // Resetar tarefas completadas para o novo dia
+                gameState.completedTasks = gameState.completedTasks.filter(taskId => {
+                    // Manter apenas tarefas de dias não atuais
+                    const taskDay = Math.floor(taskId / 100);
+                    return taskDay !== gameState.day;
+                });
+                
+                // Adicionar XP por completar o dia
+                addXp(50, 'avançar para novo dia');
+                
+                // Selecionar automaticamente o novo dia
+                selectDay(gameState.day);
+                
+                showNotification(`Dia ${gameState.day} começou! Novas tarefas disponíveis.`, 'info');
+            } else {
+                showNotification('Parabéns! Você completou todos os 30 dias da missão!', 'success');
+                
+                // Conquista especial por completar todos os dias
+                if (!gameState.achievements[9]?.unlocked) {
+                    gameState.achievements[9] = { unlocked: true };
+                    initAchievements();
+                    showNotification('🎖️ Conquista desbloqueada: Mestre da Jornada!', 'achievement');
+                }
+            }
+            
+            saveGameState();
+        }
+        
+        // Reiniciar o jogo
+        function resetGame() {
+            // Resetar estado do jogo
+            gameState.day = 1;
+            gameState.selectedDay = 1;
+            gameState.weight = 83;
+            gameState.xp = 0;
+            gameState.level = 1;
+            gameState.xpToNextLevel = 100;
+            gameState.totalXp = 0;
+            gameState.kgLost = 0;
+            gameState.tasksCompleted = 0;
+            gameState.streakDays = 1;
+            gameState.lastPlayedDate = new Date().toDateString();
+            gameState.completedTasks = [];
+            gameState.completedDays = [];
+            gameState.mealHistory = [];
+            gameState.workoutHistory = [];
+            gameState.weightHistory = [];
+            gameState.achievements = [];
+            
+            // Reiniciar UI
+            initJourneyPath();
+            loadDayData(1);
+            initAchievements();
+            updateGameUI();
+            
+            // Salvar estado resetado
+            saveGameState();
+            
+            showNotification('Jogo reiniciado com sucesso! Boa sorte na nova jornada!', 'success');
+        }
+        
+        // Atualizar interface do jogo
+        function updateGameUI() {
+            // Atualizar informações do jogador
+            document.getElementById('player-level').textContent = gameState.level;
+            document.getElementById('current-weight').textContent = gameState.weight.toFixed(1);
+            document.getElementById('current-day').textContent = gameState.day;
+            
+            // Atualizar barra de XP
+            const xpPercent = (gameState.xp / gameState.xpToNextLevel) * 100;
+            document.getElementById('xp-fill').style.width = `${xpPercent}%`;
+            document.getElementById('xp-text').textContent = `${gameState.xp}/${gameState.xpToNextLevel} XP`;
+            
+            // Atualizar estatísticas
+            document.getElementById('total-xp').textContent = gameState.totalXp;
+            document.getElementById('kg-lost').textContent = gameState.kgLost.toFixed(1);
+            document.getElementById('tasks-completed').textContent = gameState.tasksCompleted;
+            document.getElementById('streak-days').textContent = gameState.streakDays;
+            
+            // Atualizar peso no modal
+            document.getElementById('current-weight-input').value = gameState.weight.toFixed(1);
+            
+            // Atualizar navegação entre dias
+            updateDayNavigation();
+        }
+        
+        // Mostrar animação de level up
+        function showLevelUpAnimation() {
+            const animation = document.getElementById('level-up-animation');
+            const newLevel = document.getElementById('new-level');
+            
+            newLevel.textContent = gameState.level;
+            animation.style.display = 'flex';
+            
+            // Ocultar após 3 segundos
+            setTimeout(() => {
+                animation.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Mostrar notificação
+        function showNotification(message, type) {
+            // Criar elemento de notificação
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                background: ${type === 'success' ? '#4CAF50' : type === 'warning' ? '#FF9800' : type === 'achievement' ? '#9C27B0' : '#2196F3'};
+                color: white;
+                border-radius: 5px;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+                z-index: 10000;
+                font-weight: bold;
+                animation: slideIn 0.3s ease;
+                max-width: 300px;
+            `;
+            
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            // Remover após 4 segundos
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 4000);
+            
+            // Adicionar estilos de animação
+            if (!document.querySelector('#notification-styles')) {
+                const style = document.createElement('style');
+                style.id = 'notification-styles';
+                style.textContent = `
+                    @keyframes slideIn {
+                        from { transform: translateX(100%); opacity: 0; }
+                        to { transform: translateX(0); opacity: 1; }
+                    }
+                    @keyframes slideOut {
+                        from { transform: translateX(0); opacity: 1; }
+                        to { transform: translateX(100%); opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+        
+        // Configurar event listeners
+        function setupEventListeners() {
+            // Botões de abertura de modal
+            document.getElementById('btn-log-meal').addEventListener('click', () => {
+                document.getElementById('meal-modal').style.display = 'flex';
+            });
+            
+            document.getElementById('btn-log-workout').addEventListener('click', () => {
+                document.getElementById('workout-modal').style.display = 'flex';
+            });
+            
+            document.getElementById('btn-weigh-in').addEventListener('click', () => {
+                document.getElementById('weigh-modal').style.display = 'flex';
+                document.getElementById('weight-change-result').innerHTML = '';
+            });
+            
+            document.getElementById('btn-advance-day').addEventListener('click', () => {
+                advanceToNextDay();
+            });
+            
+            document.getElementById('btn-reset-game').addEventListener('click', () => {
+                document.getElementById('reset-modal').style.display = 'flex';
+            });
+            
+            // Navegação entre dias
+            document.getElementById('prev-day-btn').addEventListener('click', () => {
+                if (gameState.selectedDay > 1) {
+                    selectDay(gameState.selectedDay - 1);
+                }
+            });
+            
+            document.getElementById('next-day-btn').addEventListener('click', () => {
+                if (gameState.selectedDay < 30) {
+                    selectDay(gameState.selectedDay + 1);
+                }
+            });
+            
+            // Botões de fechar modal
+            document.getElementById('close-meal-modal').addEventListener('click', () => {
+                document.getElementById('meal-modal').style.display = 'none';
+            });
+            
+            document.getElementById('close-workout-modal').addEventListener('click', () => {
+                document.getElementById('workout-modal').style.display = 'none';
+            });
+            
+            document.getElementById('close-weigh-modal').addEventListener('click', () => {
+                document.getElementById('weigh-modal').style.display = 'none';
+            });
+            
+            document.getElementById('close-reset-modal').addEventListener('click', () => {
+                document.getElementById('reset-modal').style.display = 'none';
+            });
+            
+            document.getElementById('cancel-reset').addEventListener('click', () => {
+                document.getElementById('reset-modal').style.display = 'none';
+            });
+            
+            // Botões de submit
+            document.getElementById('submit-meal').addEventListener('click', () => {
+                const mealType = document.getElementById('meal-type').value;
+                const mealHealthy = document.getElementById('meal-healthy').value;
+                const mealCalories = document.getElementById('meal-calories').value;
+                
+                // Calcular XP baseado na saúde da refeição
+                let xp = 0;
+                if (mealHealthy === 'very-healthy') xp = 25;
+                else if (mealHealthy === 'healthy') xp = 15;
+                else if (mealHealthy === 'moderate') xp = 5;
+                else xp = 0;
+                
+                // Adicionar bônus por registrar calorias
+                if (mealCalories && !isNaN(mealCalories)) {
+                    xp += 5;
+                }
+                
+                // Adicionar ao histórico
+                gameState.mealHistory.push({
+                    date: new Date().toISOString(),
+                    type: mealType,
+                    health: mealHealthy,
+                    calories: mealCalories || null
+                });
+                
+                addXp(xp, `refeição ${mealHealthy}`);
+                document.getElementById('meal-modal').style.display = 'none';
+                
+                // Resetar seleções
+                document.getElementById('meal-type').value = 'breakfast';
+                document.getElementById('meal-healthy').value = 'very-healthy';
+                document.getElementById('meal-calories').value = '';
+            });
+            
+            document.getElementById('submit-workout').addEventListener('click', () => {
+                const workoutType = document.getElementById('workout-type').value;
+                const duration = parseInt(document.getElementById('workout-duration').value);
+                const intensity = document.getElementById('workout-intensity').value;
+                
+                // Calcular XP baseado no treino
+                let xp = 0;
+                if (workoutType === 'cardio') xp = duration / 5;
+                else if (workoutType === 'strength') xp = duration / 3;
+                else if (workoutType === 'hiit') xp = duration / 2;
+                else if (workoutType === 'flexibility') xp = duration / 8;
+                else xp = duration / 6;
+                
+                // Multiplicador de intensidade
+                if (intensity === 'medium') xp *= 1.5;
+                else if (intensity === 'high') xp *= 2;
+                
+                // Adicionar ao histórico
+                gameState.workoutHistory.push({
+                    date: new Date().toISOString(),
+                    type: workoutType,
+                    duration: duration,
+                    intensity: intensity
+                });
+                
+                addXp(Math.floor(xp), `${workoutType} por ${duration}min`);
+                document.getElementById('workout-modal').style.display = 'none';
+                
+                // Resetar seleções
+                document.getElementById('workout-type').value = 'cardio';
+                document.getElementById('workout-duration').value = 30;
+                document.getElementById('workout-intensity').value = 'medium';
+            });
+            
+            document.getElementById('submit-weight').addEventListener('click', () => {
+                const newWeight = parseFloat(document.getElementById('current-weight-input').value);
+                const oldWeight = gameState.weight;
+                
+                updateWeight(newWeight);
+                
+                // Mostrar mudança de peso
+                const weightChange = oldWeight - newWeight;
+                const resultElement = document.getElementById('weight-change-result');
+                
+                if (weightChange > 0) {
+                    resultElement.innerHTML = `<span style="color: #4CAF50;">↓ ${weightChange.toFixed(1)}kg</span>`;
+                } else if (weightChange < 0) {
+                    resultElement.innerHTML = `<span style="color: #f44336;">↑ ${Math.abs(weightChange).toFixed(1)}kg</span>`;
+                } else {
+                    resultElement.innerHTML = `<span style="color: #2196F3;">Peso mantido</span>`;
+                }
+                
+                // Fechar modal após 2 segundos
+                setTimeout(() => {
+                    document.getElementById('weigh-modal').style.display = 'none';
+                }, 2000);
+            });
+            
+            document.getElementById('confirm-reset').addEventListener('click', () => {
+                resetGame();
+                document.getElementById('reset-modal').style.display = 'none';
+            });
+            
+            // Atalhos de teclado
+            document.addEventListener('keydown', (e) => {
+                // Ctrl + S para salvar
+                if (e.ctrlKey && e.key === 's') {
+                    e.preventDefault();
+                    saveGameState();
+                    showNotification('Jogo salvo com sucesso!', 'success');
+                }
+                
+                // Ctrl + N para próximo dia
+                if (e.ctrlKey && e.key === 'n') {
+                    e.preventDefault();
+                    advanceToNextDay();
+                }
+                
+                // Ctrl + P para dia anterior
+                if (e.ctrlKey && e.key === 'p') {
+                    e.preventDefault();
+                    if (gameState.selectedDay > 1) {
+                        selectDay(gameState.selectedDay - 1);
+                    }
+                }
+                
+                // Ctrl + M para registrar refeição
+                if (e.ctrlKey && e.key === 'm') {
+                    e.preventDefault();
+                    document.getElementById('meal-modal').style.display = 'flex';
+                }
+                
+                // Ctrl + T para registrar treino
+                if (e.ctrlKey && e.key === 't') {
+                    e.preventDefault();
+                    document.getElementById('workout-modal').style.display = 'flex';
+                }
+                
+                // Ctrl + W para pesar-se
+                if (e.ctrlKey && e.key === 'w') {
+                    e.preventDefault();
+                    document.getElementById('weigh-modal').style.display = 'flex';
+                }
+            });
+        }
+        
+        // Salvar estado do jogo
+        function saveGameState() {
+            try {
+                localStorage.setItem('weightLossGameState', JSON.stringify(gameState));
+                return true;
+            } catch (e) {
+                console.error('Erro ao salvar jogo:', e);
+                return false;
+            }
+        }
+        
+        // Carregar estado do jogo
+        function loadGameState() {
+            try {
+                const savedState = localStorage.getItem('weightLossGameState');
+                if (savedState) {
+                    const parsedState = JSON.parse(savedState);
+                    
+                    // Mesclar estados, mantendo defaults para propriedades ausentes
+                    Object.assign(gameState, parsedState);
+                    
+                    // Garantir que arrays existam
+                    gameState.completedTasks = gameState.completedTasks || [];
+                    gameState.completedDays = gameState.completedDays || [];
+                    gameState.mealHistory = gameState.mealHistory || [];
+                    gameState.workoutHistory = gameState.workoutHistory || [];
+                    gameState.weightHistory = gameState.weightHistory || [];
+                    gameState.achievements = gameState.achievements || [];
+                    
+                    // Verificar se é um novo dia
+                    const today = new Date().toDateString();
+                    if (gameState.lastPlayedDate !== today) {
+                        // Não avançar automaticamente, deixar o jogador controlar
+                        gameState.lastPlayedDate = today;
+                    }
+                    
+                    return true;
+                }
+            } catch (e) {
+                console.error('Erro ao carregar jogo:', e);
+            }
+            
+            return false;
+        }
+    </script>
+</body>
+</html>
